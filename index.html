@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ernährungsplan</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --accent: #1D9E75;
+    --accent-light: #E8F5EF;
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --text: #1D1D1F;
+    --text-secondary: #86868B;
+    --border: #E5E5EA;
+    --shadow: 0 2px 12px rgba(0,0,0,0.04);
+    --shadow-hover: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-top: 12px;
+  }
+
+  header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-row.full {
+    grid-template-columns: 1fr;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    padding-left: 4px;
+  }
+
+  input, select {
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 12px 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3e%3cpath fill='%2386868B' d='M6 8L0 0h12z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .button-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .activity-btn {
+    background: var(--bg);
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    padding: 14px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .activity-btn:hover {
+    background: #ECECF0;
+  }
+
+  .activity-btn.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .activity-btn .icon {
+    font-size: 20px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .submit-btn:hover {
+    background: #178561;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(29, 158, 117, 0.3);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Ergebnis-Bereich */
+  #result {
+    display: none;
+    margin-top: 24px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stat {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+
+  .stat .value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+
+  .stat .label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .meal {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--accent);
+  }
+
+  .meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .meal-name {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .meal-time {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    background: var(--accent-light);
+    padding: 3px 10px;
+    border-radius: 8px;
+  }
+
+  .meal-items {
+    list-style: none;
+    padding: 0;
+  }
+
+  .meal-items li {
+    font-size: 14px;
+    color: var(--text);
+    padding: 4px 0;
+    padding-left: 18px;
+    position: relative;
+  }
+
+  .meal-items li:before {
+    content: "•";
+    color: var(--accent);
+    position: absolute;
+    left: 4px;
+    font-weight: 700;
+  }
+
+  .tip {
+    background: linear-gradient(135deg, var(--accent-light), #FFFFFF);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 16px;
+    border: 1px solid var(--accent-light);
+  }
+
+  .tip-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+
+  .tip-content {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 16px 12px 40px; }
+    header h1 { font-size: 26px; }
+    .form-row { grid-template-columns: 1fr; }
+    .button-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Ernährungsplan</h1>
+    <p>Dein persönlicher Tagesplan</p>
+  </header>
+
+  <!-- Nutzerprofil -->
+  <div class="card">
+    <div class="card-title">Profil</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Gewicht (kg)</label>
+        <input type="number" id="weight" value="75" min="30" max="250">
+      </div>
+      <div class="field">
+        <label>Größe (cm)</label>
+        <input type="number" id="height" value="178" min="100" max="230">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Alter</label>
+        <input type="number" id="age" value="30" min="14" max="100">
+      </div>
+      <div class="field">
+        <label>Geschlecht</label>
+        <select id="gender">
+          <option value="m">Männlich</option>
+          <option value="w">Weiblich</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Ziel</label>
+        <select id="goal">
+          <option value="halten">Gewicht halten</option>
+          <option value="abnehmen">Abnehmen</option>
+          <option value="aufbau">Muskelaufbau</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ernährungsweise</label>
+        <select id="diet">
+          <option value="alles">Alles</option>
+          <option value="vegetarisch">Vegetarisch</option>
+          <option value="vegan">Vegan</option>
+          <option value="laktosefrei">Laktosefrei</option>
+          <option value="glutenfrei">Glutenfrei</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aktivität -->
+  <div class="card">
+    <div class="card-title">Aktivität heute</div>
+    <div class="button-grid" id="activities">
+      <button class="activity-btn" data-act="joggen"><span class="icon">🏃</span>Joggen</button>
+      <button class="activity-btn" data-act="kraft"><span class="icon">🏋️</span>Krafttraining</button>
+      <button class="activity-btn" data-act="rad"><span class="icon">🚴</span>Radfahren</button>
+      <button class="activity-btn" data-act="yoga"><span class="icon">🧘</span>Yoga / Stretching</button>
+      <button class="activity-btn" data-act="schwimmen"><span class="icon">🏊</span>Schwimmen</button>
+      <button class="activity-btn" data-act="wandern"><span class="icon">🥾</span>Wandern</button>
+      <button class="activity-btn" data-act="ruhe"><span class="icon">😌</span>Ruhetag</button>
+      <button class="activity-btn" data-act="schlaf"><span class="icon">🌙</span>Vor dem Schlafen</button>
+    </div>
+    <div class="form-row" style="margin-top:16px">
+      <div class="field">
+        <label>Uhrzeit</label>
+        <input type="time" id="actTime" value="18:00">
+      </div>
+      <div class="field">
+        <label>Dauer (Min.)</label>
+        <input type="number" id="actDuration" value="60" min="0" max="480">
+      </div>
+    </div>
+  </div>
+
+  <button class="submit-btn" onclick="generatePlan()">Plan erstellen</button>
+
+  <!-- Ergebnis -->
+  <div id="result"></div>
+</div>
+
+<script>
+// === Datenbank: Aktivitäts-Profile ===
+const activityProfiles = {
+  joggen:    { kcalMod: 1.18, protein: 1.8, carbRatio: 0.50, fatRatio: 0.25, label: "Joggen" },
+  schwimmen: { kcalMod: 1.18, protein: 1.8, carbRatio: 0.50, fatRatio: 0.25, label: "Schwimmen" },
+  rad:       { kcalMod: 1.17, protein: 1.6, carbRatio: 0.55, fatRatio: 0.22, label: "Radfahren" },
+  kraft:     { kcalMod: 1.10, protein: 2.2, carbRatio: 0.40, fatRatio: 0.28, label: "Krafttraining" },
+  yoga:      { kcalMod: 1.03, protein: 1.5, carbRatio: 0.42, fatRatio: 0.30, label: "Yoga" },
+  wandern:   { kcalMod: 1.12, protein: 1.6, carbRatio: 0.45, fatRatio: 0.28, label: "Wandern" },
+  ruhe:      { kcalMod: 1.00, protein: 1.4, carbRatio: 0.35, fatRatio: 0.32, label: "Ruhetag" },
+  schlaf:    { kcalMod: 1.00, protein: 1.6, carbRatio: 0.00, fatRatio: 0.45, label: "Vor dem Schlafen" }
+};
+
+// === Datenbank: Lebensmittel-Vorschläge ===
+// Struktur: meals[activity][dietFilter][mealType]
+const foodDatabase = {
+  joggen: {
+    fruehstueck: {
+      alles: ["Haferflocken mit Banane, Honig und Mandeln", "Vollkornbrot mit Erdnussbutter", "Magerquark mit Beeren"],
+      vegetarisch: ["Haferflocken mit Banane, Honig und Mandeln", "Vollkornbrot mit Frischkäse", "Joghurt mit Granola"],
+      vegan: ["Haferflocken mit Sojamilch, Banane und Mandeln", "Vollkornbrot mit Mandelmus", "Smoothie aus Hafer & Beeren"],
+      laktosefrei: ["Haferflocken mit Hafermilch und Banane", "Vollkornbrot mit Erdnussbutter", "Sojajoghurt mit Granola"],
+      glutenfrei: ["Reisflocken mit Banane und Honig", "Buchweizenbrot mit Avocado", "Quark mit Beeren & glutenfreiem Müsli"]
+    },
+    mittag: {
+      alles: ["Hähnchen mit Reis und Gemüse", "Lachs mit Süßkartoffel", "Pasta mit Putenfleisch"],
+      vegetarisch: ["Linsen-Curry mit Reis", "Halloumi mit Quinoa & Gemüse", "Vollkornpasta mit Tomaten-Käsesoße"],
+      vegan: ["Linsen-Curry mit Reis", "Tofu mit Quinoa & Brokkoli", "Vollkornpasta mit Tomatensoße & Cashews"],
+      laktosefrei: ["Hähnchen mit Reis und Gemüse", "Lachs mit Süßkartoffel", "Pasta mit Putenfleisch"],
+      glutenfrei: ["Hähnchen mit Reis und Gemüse", "Lachs mit Süßkartoffel", "Quinoa-Bowl mit Pute"]
+    },
+    abend: {
+      alles: ["Rinderhüfte mit Kartoffeln & Salat", "Hähnchenbrust mit Couscous", "Omelett mit Vollkornbrot"],
+      vegetarisch: ["Kichererbsen-Curry mit Reis", "Spinat-Feta-Wrap", "Rührei mit Vollkornbrot"],
+      vegan: ["Kichererbsen-Curry mit Reis", "Falafel mit Hummus & Vollkornfladen", "Tofu-Rührei mit Brot"],
+      laktosefrei: ["Rinderhüfte mit Kartoffeln", "Hähnchenbrust mit Couscous", "Omelett mit Vollkornbrot"],
+      glutenfrei: ["Rinderhüfte mit Kartoffeln", "Hähnchen mit Quinoa-Salat", "Omelett mit Reiswaffeln"]
+    },
+    snack: {
+      alles: ["Banane mit Erdnussbutter", "Reiswaffel mit Honig", "Trail-Mix"],
+      vegetarisch: ["Banane mit Erdnussbutter", "Reiswaffel mit Honig", "Studentenfutter"],
+      vegan: ["Banane mit Mandelmus", "Reiswaffel mit Agavendicksaft", "Studentenfutter"],
+      laktosefrei: ["Banane mit Erdnussbutter", "Reiswaffel mit Honig", "Trail-Mix"],
+      glutenfrei: ["Banane mit Erdnussbutter", "Reiswaffel mit Honig", "Trockenobst & Nüsse"]
+    }
+  },
+  schwimmen: null, // wird auf joggen gemappt
+  rad: {
+    fruehstueck: {
+      alles: ["Pancakes mit Honig und Beeren", "Müsli mit Milch und Banane", "Bagel mit Honig"],
+      vegetarisch: ["Pancakes mit Honig und Beeren", "Müsli mit Joghurt", "Toast mit Marmelade"],
+      vegan: ["Pancakes (vegan) mit Ahornsirup", "Hafermüsli mit Sojamilch", "Toast mit Marmelade"],
+      laktosefrei: ["Pancakes mit Hafermilch", "Müsli mit Hafermilch", "Toast mit Marmelade"],
+      glutenfrei: ["Reisflocken mit Banane", "Buchweizen-Pancakes", "Hirsebrei mit Honig"]
+    },
+    mittag: {
+      alles: ["Nudeln Bolognese", "Reis mit Hähnchen-Curry", "Wraps mit Pute"],
+      vegetarisch: ["Nudeln mit Tomatensoße & Parmesan", "Reis mit Gemüse-Curry", "Käse-Wraps"],
+      vegan: ["Nudeln mit Linsen-Bolognese", "Reis mit Gemüse-Curry", "Hummus-Wraps"],
+      laktosefrei: ["Nudeln Bolognese (ohne Käse)", "Reis mit Hähnchen-Curry", "Wraps mit Pute"],
+      glutenfrei: ["Reisnudeln Bolognese", "Reis mit Hähnchen-Curry", "Mais-Wraps mit Pute"]
+    },
+    abend: {
+      alles: ["Süßkartoffel-Bowl mit Hähnchen", "Reispfanne mit Garnelen", "Kartoffeln mit Fisch"],
+      vegetarisch: ["Süßkartoffel-Bowl mit Bohnen", "Reispfanne mit Tofu", "Kartoffeln mit Quark"],
+      vegan: ["Süßkartoffel-Bowl mit Bohnen", "Reispfanne mit Tofu", "Kartoffeln mit Avocado"],
+      laktosefrei: ["Süßkartoffel-Bowl mit Hähnchen", "Reispfanne mit Garnelen", "Kartoffeln mit Fisch"],
+      glutenfrei: ["Süßkartoffel-Bowl mit Hähnchen", "Reis mit Garnelen", "Kartoffeln mit Fisch"]
+    },
+    snack: {
+      alles: ["Energy Balls aus Datteln", "Müsliriegel", "Apfel mit Honig"],
+      vegetarisch: ["Energy Balls aus Datteln", "Müsliriegel", "Banane mit Joghurt"],
+      vegan: ["Datteln mit Nüssen", "Veganer Müsliriegel", "Apfel mit Nussmus"],
+      laktosefrei: ["Datteln mit Nüssen", "Müsliriegel (laktosefrei)", "Apfel"],
+      glutenfrei: ["Datteln mit Nüssen", "Glutenfreier Müsliriegel", "Bananen-Chips"]
+    }
+  },
+  kraft: {
+    fruehstueck: {
+      alles: ["Rührei mit Vollkornbrot und Avocado", "Magerquark mit Haferflocken", "Skyr mit Beeren und Nüssen"],
+      vegetarisch: ["Rührei mit Vollkornbrot", "Magerquark mit Nüssen", "Skyr mit Beeren"],
+      vegan: ["Tofu-Rührei mit Vollkornbrot", "Sojaquark mit Haferflocken", "Sojajoghurt mit Beeren & Nüssen"],
+      laktosefrei: ["Rührei mit Vollkornbrot und Avocado", "Sojaquark mit Haferflocken", "Sojajoghurt mit Nüssen"],
+      glutenfrei: ["Rührei mit Buchweizenbrot", "Magerquark mit Reisflocken", "Skyr mit glutenfreiem Müsli"]
+    },
+    mittag: {
+      alles: ["Hähnchenbrust mit Reis und Brokkoli", "Mageres Rindersteak mit Kartoffeln", "Thunfisch mit Quinoa"],
+      vegetarisch: ["Linsen mit Reis und Gemüse", "Hüttenkäse mit Kartoffeln", "Quinoa-Bowl mit Ei"],
+      vegan: ["Linsen mit Reis und Gemüse", "Tofu mit Süßkartoffel", "Tempeh-Bowl mit Quinoa"],
+      laktosefrei: ["Hähnchenbrust mit Reis", "Rindersteak mit Kartoffeln", "Thunfisch mit Quinoa"],
+      glutenfrei: ["Hähnchen mit Reis und Brokkoli", "Steak mit Kartoffeln", "Quinoa-Bowl mit Thunfisch"]
+    },
+    abend: {
+      alles: ["Lachsfilet mit Süßkartoffel und Spinat", "Putengeschnetzeltes mit Reis", "Rinderhack mit Bohnen"],
+      vegetarisch: ["Käse-Omelett mit Süßkartoffel", "Halloumi mit Reis und Spinat", "Bohnen-Chili mit Käse"],
+      vegan: ["Tempeh mit Süßkartoffel und Spinat", "Seitan mit Reis", "Bohnen-Chili mit Avocado"],
+      laktosefrei: ["Lachsfilet mit Süßkartoffel", "Putengeschnetzeltes mit Reis", "Rinderhack mit Bohnen"],
+      glutenfrei: ["Lachs mit Süßkartoffel und Spinat", "Pute mit Reis", "Rinderhack mit Bohnen"]
+    },
+    snack: {
+      alles: ["Proteinshake mit Banane", "Quark mit Honig und Nüssen", "Hartgekochte Eier"],
+      vegetarisch: ["Proteinshake (Whey) mit Banane", "Quark mit Nüssen", "Hartgekochte Eier"],
+      vegan: ["Sojaproteinshake mit Banane", "Sojaquark mit Nüssen", "Edamame"],
+      laktosefrei: ["Sojaproteinshake", "Sojaquark mit Nüssen", "Hartgekochte Eier"],
+      glutenfrei: ["Proteinshake mit Banane", "Quark mit Nüssen", "Hartgekochte Eier"]
+    }
+  },
+  yoga: {
+    fruehstueck: {
+      alles: ["Smoothie-Bowl mit Beeren und Chia", "Avocado-Toast mit Ei", "Joghurt mit Granola"],
+      vegetarisch: ["Smoothie-Bowl mit Beeren", "Avocado-Toast mit Ei", "Joghurt mit Granola"],
+      vegan: ["Smoothie-Bowl mit Chia und Beeren", "Avocado-Toast mit Sprossen", "Sojajoghurt mit Granola"],
+      laktosefrei: ["Smoothie-Bowl mit Hafermilch", "Avocado-Toast mit Ei", "Kokosjoghurt mit Granola"],
+      glutenfrei: ["Smoothie-Bowl mit Chia", "Avocado auf Buchweizenbrot", "Joghurt mit glutenfreiem Müsli"]
+    },
+    mittag: {
+      alles: ["Buddha Bowl mit Quinoa und Gemüse", "Salat mit Hähnchen und Avocado", "Linsensuppe"],
+      vegetarisch: ["Buddha Bowl mit Quinoa und Ei", "Linsensalat mit Feta", "Gemüsesuppe"],
+      vegan: ["Buddha Bowl mit Quinoa und Kichererbsen", "Linsensalat mit Avocado", "Gemüsesuppe"],
+      laktosefrei: ["Buddha Bowl mit Quinoa", "Salat mit Hähnchen", "Linsensuppe"],
+      glutenfrei: ["Buddha Bowl mit Quinoa", "Salat mit Hähnchen", "Linsensuppe"]
+    },
+    abend: {
+      alles: ["Ofengemüse mit Hühnchen", "Süßkartoffel-Spinat-Pfanne mit Ei", "Fisch mit Salat"],
+      vegetarisch: ["Ofengemüse mit Feta", "Süßkartoffel-Spinat-Pfanne mit Ei", "Halloumi-Salat"],
+      vegan: ["Ofengemüse mit Kichererbsen", "Süßkartoffel-Spinat-Pfanne mit Tofu", "Tempeh-Salat"],
+      laktosefrei: ["Ofengemüse mit Hühnchen", "Süßkartoffel mit Ei", "Fisch mit Salat"],
+      glutenfrei: ["Ofengemüse mit Hühnchen", "Süßkartoffel mit Ei", "Fisch mit Salat"]
+    },
+    snack: {
+      alles: ["Mandeln und Apfel", "Karotten mit Hummus", "Grüner Tee mit Datteln"],
+      vegetarisch: ["Mandeln und Apfel", "Karotten mit Hummus", "Grüner Tee mit Datteln"],
+      vegan: ["Mandeln und Apfel", "Karotten mit Hummus", "Datteln mit Walnüssen"],
+      laktosefrei: ["Mandeln und Apfel", "Karotten mit Hummus", "Datteln"],
+      glutenfrei: ["Mandeln und Apfel", "Karotten mit Hummus", "Datteln"]
+    }
+  },
+  wandern: {
+    fruehstueck: {
+      alles: ["Müsli mit Joghurt und Banane", "Rührei mit Vollkornbrot", "Porridge mit Apfel und Zimt"],
+      vegetarisch: ["Müsli mit Joghurt", "Rührei mit Vollkornbrot", "Porridge mit Apfel"],
+      vegan: ["Hafermüsli mit Sojamilch", "Tofu-Rührei", "Porridge mit Apfel und Zimt"],
+      laktosefrei: ["Müsli mit Hafermilch", "Rührei mit Vollkornbrot", "Porridge mit Hafermilch"],
+      glutenfrei: ["Reisflocken mit Banane", "Rührei mit Reiswaffeln", "Hirsebrei mit Apfel"]
+    },
+    mittag: {
+      alles: ["Vollkornsandwich mit Pute und Käse", "Wrap mit Hähnchen", "Couscous-Salat mit Thunfisch"],
+      vegetarisch: ["Vollkornsandwich mit Käse und Ei", "Wrap mit Falafel", "Couscous-Salat mit Feta"],
+      vegan: ["Vollkornsandwich mit Hummus", "Wrap mit Falafel", "Couscous-Salat mit Kichererbsen"],
+      laktosefrei: ["Vollkornsandwich mit Pute", "Wrap mit Hähnchen", "Couscous-Salat mit Thunfisch"],
+      glutenfrei: ["Reiscracker mit Pute", "Mais-Wrap mit Hähnchen", "Quinoa-Salat mit Thunfisch"]
+    },
+    abend: {
+      alles: ["Kartoffelsuppe mit Würstchen", "Pasta mit Hähnchen", "Reis mit Gemüse-Pfanne"],
+      vegetarisch: ["Kartoffelsuppe", "Pasta mit Pesto", "Reis mit Gemüse-Pfanne und Ei"],
+      vegan: ["Kartoffelsuppe (vegan)", "Pasta mit Tomatensoße", "Reis mit Gemüse-Pfanne und Tofu"],
+      laktosefrei: ["Kartoffelsuppe", "Pasta mit Hähnchen", "Reis mit Gemüse-Pfanne"],
+      glutenfrei: ["Kartoffelsuppe", "Reisnudeln mit Hähnchen", "Reis mit Gemüse-Pfanne"]
+    },
+    snack: {
+      alles: ["Trail-Mix mit Trockenobst", "Müsliriegel", "Banane mit Nüssen"],
+      vegetarisch: ["Trail-Mix", "Müsliriegel", "Banane mit Nüssen"],
+      vegan: ["Trail-Mix", "Veganer Müsliriegel", "Banane mit Mandeln"],
+      laktosefrei: ["Trail-Mix", "Müsliriegel (laktosefrei)", "Banane mit Nüssen"],
+      glutenfrei: ["Trail-Mix", "Glutenfreier Müsliriegel", "Banane mit Nüssen"]
+    }
+  },
+  ruhe: {
+    fruehstueck: {
+      alles: ["Eier-Omelett mit Gemüse", "Magerquark mit wenig Beeren", "Avocado-Toast"],
+      vegetarisch: ["Omelett mit Gemüse", "Magerquark mit Beeren", "Avocado-Toast"],
+      vegan: ["Tofu-Rührei mit Gemüse", "Sojajoghurt mit Beeren", "Avocado auf Vollkorn"],
+      laktosefrei: ["Omelett mit Gemüse", "Sojaquark mit Beeren", "Avocado-Toast"],
+      glutenfrei: ["Omelett mit Gemüse", "Magerquark mit Beeren", "Avocado auf Reiscracker"]
+    },
+    mittag: {
+      alles: ["Großer Salat mit Hähnchen", "Gemüse-Pfanne mit Pute", "Fisch mit Brokkoli"],
+      vegetarisch: ["Großer Salat mit Ei und Käse", "Gemüse-Pfanne mit Tofu", "Linsen mit Spinat"],
+      vegan: ["Großer Salat mit Kichererbsen", "Gemüse-Pfanne mit Tofu", "Linsen mit Spinat"],
+      laktosefrei: ["Salat mit Hähnchen", "Gemüse-Pfanne mit Pute", "Fisch mit Brokkoli"],
+      glutenfrei: ["Salat mit Hähnchen", "Gemüse-Pfanne mit Pute", "Fisch mit Brokkoli"]
+    },
+    abend: {
+      alles: ["Gegrilltes Hähnchen mit Salat", "Lachs mit Spargel", "Zucchini-Nudeln mit Hack"],
+      vegetarisch: ["Caprese-Salat mit Ei", "Spargel mit Halloumi", "Zucchini-Nudeln mit Pesto"],
+      vegan: ["Salat mit Tofu", "Spargel mit Tempeh", "Zucchini-Nudeln mit Linsen-Bolognese"],
+      laktosefrei: ["Gegrilltes Hähnchen mit Salat", "Lachs mit Spargel", "Zucchini-Nudeln mit Hack"],
+      glutenfrei: ["Hähnchen mit Salat", "Lachs mit Spargel", "Zucchini-Nudeln mit Hack"]
+    },
+    snack: {
+      alles: ["Handvoll Nüsse", "Gurken-Sticks mit Hummus", "Hartgekochtes Ei"],
+      vegetarisch: ["Handvoll Nüsse", "Gurken mit Hummus", "Hartgekochtes Ei"],
+      vegan: ["Handvoll Nüsse", "Gemüse-Sticks mit Hummus", "Edamame"],
+      laktosefrei: ["Handvoll Nüsse", "Gurken mit Hummus", "Hartgekochtes Ei"],
+      glutenfrei: ["Handvoll Nüsse", "Gemüse mit Hummus", "Hartgekochtes Ei"]
+    }
+  },
+  schlaf: {
+    fruehstueck: null,
+    mittag: null,
+    abend: {
+      alles: ["Magerquark mit Walnüssen", "Hüttenkäse mit Leinsamen", "Skyr mit Mandelbutter"],
+      vegetarisch: ["Magerquark mit Walnüssen", "Hüttenkäse mit Leinsamen", "Skyr mit Mandelbutter"],
+      vegan: ["Sojaquark mit Walnüssen", "Sojajoghurt mit Mandelbutter", "Hanfprotein mit Mandelmilch"],
+      laktosefrei: ["Sojaquark mit Walnüssen", "Casein-Shake (laktosefrei) mit Nüssen", "Mandelmus mit Sojamilch"],
+      glutenfrei: ["Magerquark mit Walnüssen", "Hüttenkäse mit Leinsamen", "Skyr mit Mandelbutter"]
+    },
+    snack: {
+      alles: ["Handvoll Mandeln", "Casein-Shake", "Kürbiskerne"],
+      vegetarisch: ["Handvoll Mandeln", "Casein-Shake", "Kürbiskerne"],
+      vegan: ["Handvoll Mandeln", "Sojaprotein-Shake (ungesüßt)", "Kürbiskerne"],
+      laktosefrei: ["Handvoll Mandeln", "Veganer Protein-Shake", "Kürbiskerne"],
+      glutenfrei: ["Handvoll Mandeln", "Casein-Shake", "Kürbiskerne"]
+    }
+  }
+};
+foodDatabase.schwimmen = foodDatabase.joggen;
+
+// === Tipps des Tages ===
+const tips = {
+  joggen: "Trinke 30 Minuten vor dem Lauf 200ml Wasser und nimm nach dem Training innerhalb von 30 Min. eine Mischung aus Kohlenhydraten und Protein zu dir (2:1 Verhältnis).",
+  schwimmen: "Nach dem Schwimmen verlierst du mehr Elektrolyte als du denkst. Achte auf eine kohlenhydratreiche Mahlzeit innerhalb von 45 Min. und Mineralwasser.",
+  rad: "Bei längeren Radtouren: Alle 45 Min. eine kleine Kohlenhydrat-Quelle wie Banane oder Datteln. Glykogenspeicher müssen kontinuierlich aufgefüllt werden.",
+  kraft: "Verteile dein Protein gleichmäßig über 4-5 Mahlzeiten - der Körper kann nur 25-40g pro Mahlzeit optimal verwerten. Casein vor dem Schlafen unterstützt nächtliche Regeneration.",
+  yoga: "Iss 2 Stunden vor dem Yoga leicht. Ein leerer oder zu voller Magen stört die Atmung. Eine Handvoll Mandeln und ein Apfel sind ideal.",
+  wandern: "Pack dir leicht verdauliche, dichte Energie ein: Trockenobst, Nüsse, Vollkorn-Sandwich. Trinke regelmäßig statt viel auf einmal.",
+  ruhe: "Ruhetage sind keine 'Sünden-Tage'. Reduziere Kohlenhydrate leicht, halte Protein hoch - das fördert Regeneration und Körperkomposition.",
+  schlaf: "Casein-reiche Lebensmittel (Quark, Hüttenkäse) und gesunde Fette (Nüsse, Avocado) versorgen deine Muskeln 6-8 Stunden lang. Verzichte 2-3 Std. vor dem Schlaf auf Zucker und schnelle Kohlenhydrate."
+};
+
+// === Aktivitäts-Auswahl ===
+let selectedActivity = null;
+document.querySelectorAll('.activity-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedActivity = btn.dataset.act;
+  });
+});
+
+// === BMR / TDEE Berechnung ===
+function calcBMR(weight, height, age, gender) {
+  // Harris-Benedict (revidiert)
+  if (gender === 'm') {
+    return 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+  } else {
+    return 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+  }
+}
+
+// === Hilfsfunktion: Lebensmittel filtern ===
+function getMealItems(activity, mealType, diet) {
+  const activityData = foodDatabase[activity];
+  if (!activityData || !activityData[mealType]) return [];
+  const dietData = activityData[mealType][diet] || activityData[mealType]['alles'];
+  return dietData || [];
+}
+
+// === Timing-Berechnung ===
+function calcMealTimes(actTime, activity) {
+  // actTime: "HH:MM"
+  const [h, m] = actTime.split(':').map(Number);
+  const actMinutes = h * 60 + m;
+
+  if (activity === 'schlaf') {
+    return {
+      fruehstueck: null,
+      mittag: null,
+      abend: format(actMinutes - 120),  // 2 Std vor Schlaf
+      snack: format(actMinutes - 30)    // Casein direkt vor Schlaf
+    };
+  }
+
+  // Standard: Frühstück 7:30, Mittag 12:30, Abend 19:00, Snack abhängig von Aktivität
+  let snackTime;
+  if (actMinutes < 12 * 60) {
+    // Aktivität morgens → Snack als Post-Workout nach Frühstück oder direkt nach
+    snackTime = actMinutes + 30;
+  } else if (actMinutes < 17 * 60) {
+    // Aktivität mittags/nachmittags → Post-Workout-Snack
+    snackTime = actMinutes + 30;
+  } else {
+    // Aktivität abends → Pre-Workout-Snack
+    snackTime = actMinutes - 60;
+  }
+
+  // Mahlzeiten relativ zur Aktivität anpassen
+  let breakfast = 7 * 60 + 30;
+  let lunch = 12 * 60 + 30;
+  let dinner = 19 * 60;
+
+  // Pre/Post-Logik: Mahlzeit nahe der Aktivität nicht zu nah
+  if (Math.abs(actMinutes - dinner) < 60 && actMinutes < dinner) {
+    dinner = actMinutes + 60; // Post-Workout-Dinner
+  }
+  if (Math.abs(actMinutes - lunch) < 60 && actMinutes < lunch) {
+    lunch = actMinutes + 60;
+  }
+
+  return {
+    fruehstueck: format(breakfast),
+    mittag: format(lunch),
+    abend: format(dinner),
+    snack: format(snackTime)
+  };
+}
+
+function format(minutes) {
+  // wrap into 24h
+  minutes = ((minutes % 1440) + 1440) % 1440;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+// === Plan generieren ===
+function generatePlan() {
+  const weight = parseFloat(document.getElementById('weight').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const age = parseInt(document.getElementById('age').value);
+  const gender = document.getElementById('gender').value;
+  const goal = document.getElementById('goal').value;
+  const diet = document.getElementById('diet').value;
+  const actTime = document.getElementById('actTime').value || "18:00";
+  const actDuration = parseInt(document.getElementById('actDuration').value) || 0;
+
+  if (!selectedActivity) {
+    alert('Bitte wähle eine Aktivität aus.');
+    return;
+  }
+
+  if (!weight || !height || !age) {
+    alert('Bitte fülle Gewicht, Größe und Alter aus.');
+    return;
+  }
+
+  // BMR
+  const bmr = calcBMR(weight, height, age, gender);
+  // Basis-Aktivitätsfaktor: 1.4 (leicht aktiv, da Aktivität extra eingerechnet wird)
+  let tdee = bmr * 1.4;
+
+  // Aktivitäts-Profil
+  const profile = activityProfiles[selectedActivity];
+  // Aktivitäts-Modifikator (auf Dauer skaliert: 60 Min als Referenz)
+  const durationFactor = Math.min(actDuration / 60, 2.5);
+  const extraKcal = (profile.kcalMod - 1) * tdee * durationFactor;
+  tdee = tdee + extraKcal;
+
+  // Ziel-Anpassung
+  if (goal === 'abnehmen') tdee -= 300;
+  if (goal === 'aufbau') tdee += 300;
+
+  tdee = Math.round(tdee);
+
+  // Makros
+  const proteinG = Math.round(profile.protein * weight);
+  const proteinKcal = proteinG * 4;
+
+  // Bei "schlaf" gehen wir nur von der Snack-/Abend-Mahlzeit aus → keine Kohlenhydrate
+  let carbG, fatG;
+  if (selectedActivity === 'schlaf') {
+    carbG = 0;
+    // Rest als Fett (aber wir reduzieren tdee für die Schlafmahlzeit auf ~300-400 kcal)
+    // tdee bleibt für die Tagesübersicht
+    const remainingKcal = tdee - proteinKcal;
+    fatG = Math.round(remainingKcal / 9);
+  } else {
+    const carbKcal = tdee * profile.carbRatio;
+    const fatKcal = tdee * profile.fatRatio;
+    carbG = Math.round(carbKcal / 4);
+    fatG = Math.round(fatKcal / 9);
+  }
+
+  // Mahlzeiten-Zeiten
+  const times = calcMealTimes(actTime, selectedActivity);
+
+  // Mahlzeiten zusammenstellen
+  const meals = [];
+  const mealConfig = [
+    { key: 'fruehstueck', name: 'Frühstück' },
+    { key: 'mittag', name: 'Mittagessen' },
+    { key: 'abend', name: 'Abendessen' },
+    { key: 'snack', name: 'Snack' }
+  ];
+
+  mealConfig.forEach(mc => {
+    if (times[mc.key] === null) return;
+    const items = getMealItems(selectedActivity, mc.key, diet);
+    if (items.length === 0) return;
+    meals.push({
+      name: mc.name,
+      time: times[mc.key],
+      items: items
+    });
+  });
+
+  // Render
+  renderResult({
+    tdee,
+    proteinG,
+    carbG,
+    fatG,
+    meals,
+    tip: tips[selectedActivity],
+    activityLabel: profile.label,
+    duration: actDuration
+  });
+}
+
+function renderResult(data) {
+  const html = `
+    <div class="card">
+      <div class="card-title">Tagesübersicht · ${data.activityLabel}${data.duration ? ' · '+data.duration+' Min.' : ''}</div>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="value">${data.tdee}</div>
+          <div class="label">Kcal</div>
+        </div>
+        <div class="stat">
+          <div class="value">${data.proteinG}g</div>
+          <div class="label">Protein</div>
+        </div>
+        <div class="stat">
+          <div class="value">${data.carbG}g</div>
+          <div class="label">Kohlenhydr.</div>
+        </div>
+        <div class="stat">
+          <div class="value">${data.fatG}g</div>
+          <div class="label">Fett</div>
+        </div>
+      </div>
+    </div>
+
+    ${data.meals.map(m => `
+      <div class="meal">
+        <div class="meal-header">
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-time">${m.time}</div>
+        </div>
+        <ul class="meal-items">
+          ${m.items.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('')}
+
+    <div class="tip">
+      <div class="tip-title">💡 Tipp des Tages</div>
+      <div class="tip-content">${data.tip}</div>
+    </div>
+  `;
+
+  const resultEl = document.getElementById('result');
+  resultEl.innerHTML = html;
+  resultEl.style.display = 'block';
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+
+</body>
+</html>
